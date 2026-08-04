@@ -22,7 +22,13 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    debug=settings.debug,
+    # Deliberately NOT wired to settings.debug: FastAPI/Starlette's debug
+    # mode returns raw tracebacks as the HTTP response body for unhandled
+    # exceptions, bypassing our custom exception handlers entirely.
+    # Rules.md -> Error Handling: "Never expose internal stack traces to
+    # users" is a hard requirement, not something that should be
+    # controllable via a general-purpose logging verbosity flag.
+    debug=False,
     lifespan=lifespan,
 )
 

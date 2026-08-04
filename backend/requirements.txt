@@ -11,7 +11,7 @@ psycopg[binary]==3.2.3
 alembic==1.14.0
 
 # --- Auth ---
-bcrypt==4.2.1
+bcrypt==5.0.0
 pyjwt==2.10.1
 
 # --- Background processing ---
@@ -22,10 +22,10 @@ redis==5.2.1
 boto3==1.35.90
 
 # --- AI / Speech / Embeddings / Search ---
-google-genai==0.3.0
-faster-whisper==1.1.0
-sentence-transformers==3.3.1
-faiss-cpu==1.9.0.post1
+google-genai==2.16.0
+faster-whisper==1.2.1
+sentence-transformers==5.6.1
+faiss-cpu==1.15.0
 
 # --- Utilities ---
 python-multipart==0.0.20

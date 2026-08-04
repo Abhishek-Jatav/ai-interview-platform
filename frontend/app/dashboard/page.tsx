@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+
+import { StatsSummary } from "@/components/dashboard/StatsSummary";
+import { MeetingList } from "@/components/meetings/MeetingList";
+import { Button } from "@/components/ui/Button";
+import { useAuth } from "@/context/AuthContext";
+import { useMeetings } from "@/hooks/useMeetings";
+
+export default function DashboardPage() {
+  const { user } = useAuth();
+  const { meetings, isLoading, error } = useMeetings();
+  const recentMeetings = meetings.slice(0, 4);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-[var(--color-text)]">
+            Welcome back{user ? `, ${user.name.split(" ")[0]}` : ""}
+          </h1>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">Here&apos;s what&apos;s happening across your meetings.</p>
+        </div>
+        <Link href="/meetings/upload">
+          <Button>Upload meeting</Button>
+        </Link>
+      </div>
+
+      <StatsSummary meetings={meetings} />
+
+      <div>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-display text-lg font-semibold text-[var(--color-text)]">Recent meetings</h2>
+          <Link href="/meetings" className="text-sm font-medium text-amber-500 hover:text-amber-400">
+            View all
+          </Link>
+        </div>
+        <MeetingList meetings={recentMeetings} isLoading={isLoading} error={error} />
+      </div>
+    </div>
+  );
+}

@@ -7,9 +7,10 @@ COMPLETED (or FAILED with a reason), per PRD.md -> Meeting Processing flow:
         -> Generate embeddings -> Store vector data -> Mark complete
 
 Phase 6 wires this orchestration end-to-end with real status transitions
-and error handling. The individual AI steps (app/ai/*) are implemented
-progressively in Phases 7-9; until then they raise NotImplementedError,
-which this task converts into a FAILED status + failure_reason instead of
+and error handling. Phases 7-9 (audio extraction + Faster-Whisper,
+Gemini summary/action items/decisions, Sentence Transformers + FAISS
+embeddings) are all real implementations now. Any failure in any step is
+still converted into a FAILED status + failure_reason rather than
 crashing the worker (Rules.md -> AI Failure Handling / Reliability).
 """
 
@@ -21,6 +22,7 @@ from app.ai.audio_extraction_service import extract_audio
 from app.ai.embedding_service import embed_transcript
 from app.ai.action_item_service import extract_action_items
 from app.ai.decision_service import extract_decisions
+from app.ai.gemini_client import AIGenerationError
 from app.ai.summary_service import generate_summary
 from app.ai.transcription_service import transcribe_meeting
 from app.core.logging import get_logger
@@ -33,6 +35,14 @@ from app.models.transcript import Transcript
 from app.workers.celery_app import celery_app
 
 logger = get_logger(__name__)
+
+
+# Failure modes that mean "a specific, known step failed in an expected
+# way" (Gemini errors, audio-extraction/ffmpeg errors, a missing local
+# file, or -- still possible if a future phase adds a new stubbed step --
+# NotImplementedError) and should produce a clear failure_reason rather
+# than a generic message.
+_KNOWN_PIPELINE_ERRORS = (NotImplementedError, AIGenerationError, FileNotFoundError, RuntimeError)
 
 
 @celery_app.task(bind=True, name="process_meeting", max_retries=0)
@@ -65,9 +75,11 @@ def process_meeting_task(self, meeting_id: str) -> None:
                 meeting.duration_seconds = transcript_result.duration_seconds
 
             summary = generate_summary(transcript_text=transcript_result.full_text)
-            # `summary` is stored as part of the meeting/transcript payload
-            # once Phase 8 defines its persistence shape; not wired yet.
-            del summary
+            transcript.summary_overview = summary.overview
+            transcript.summary_main_topics = summary.main_topics
+            transcript.summary_discussion_points = summary.discussion_points
+            transcript.summary_conclusions = summary.conclusions
+            transcript.summary_key_takeaways = summary.key_takeaways
 
             for item in extract_action_items(transcript_text=transcript_result.full_text):
                 db.add(
@@ -109,7 +121,7 @@ def process_meeting_task(self, meeting_id: str) -> None:
             db.commit()
             logger.info("Meeting %s processing completed", meeting.id)
 
-        except NotImplementedError as exc:
+        except _KNOWN_PIPELINE_ERRORS as exc:
             db.rollback()
             meeting = db.get(Meeting, meeting_uuid)
             meeting.status = MeetingStatus.FAILED

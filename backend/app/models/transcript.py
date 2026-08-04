@@ -24,9 +24,18 @@ class Transcript(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     language: Mapped[str | None] = mapped_column(String(16), nullable=True)
 
     # List of {start, end, speaker, text} segments from Faster-Whisper.
-    # Kept as JSONB rather than a separate table for MVP simplicity — can be
+    # Kept as JSON rather than a separate table for MVP simplicity — can be
     # normalized later if segment-level querying becomes a real requirement.
     segments: Mapped[list | None] = mapped_column(JSON, nullable=True)
+
+    # AI-generated summary (Phase 8 -- Gemini). Stored alongside the
+    # transcript since it's 1:1 with the meeting and always produced right
+    # after transcription (PRD.md -> AI Meeting Summary).
+    summary_overview: Mapped[str | None] = mapped_column(Text, nullable=True)
+    summary_main_topics: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    summary_discussion_points: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    summary_conclusions: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    summary_key_takeaways: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
     meeting: Mapped["Meeting"] = relationship(back_populates="transcript")
 

@@ -42,6 +42,9 @@ class S3Storage:
         extra_args = {"ContentType": content_type} if content_type else {}
         self._client.upload_fileobj(fileobj, self._bucket, object_key, ExtraArgs=extra_args)
 
+    def download_to_path(self, object_key: str, local_path: str) -> None:
+        self._client.download_file(self._bucket, object_key, local_path)
+
     def generate_presigned_download_url(self, object_key: str, expires_in_seconds: int = 3600) -> str:
         return self._client.generate_presigned_url(
             "get_object",

@@ -64,6 +64,36 @@ def test_upload_stores_object_in_storage_backend(client, auth_headers):
     assert any(b"distinct-bytes-12345" in v for v in client.fake_storage.objects.values())
 
 
+def test_unhandled_exception_never_leaks_a_traceback_to_the_client(client, auth_headers, monkeypatch):
+    """
+    Regression test: FastAPI's own `debug` mode bypasses custom exception
+    handlers and returns a raw traceback as the response body for
+    unhandled errors. app/main.py must never wire FastAPI's debug mode to
+    anything (Rules.md -> Error Handling: never expose stack traces).
+    """
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    headers = auth_headers()
+
+    def _boom(*args, **kwargs):
+        raise RuntimeError("simulated unexpected failure with sensitive detail: db_password=hunter2")
+
+    monkeypatch.setattr(client.fake_storage, "upload_fileobj", _boom)
+
+    # raise_server_exceptions=False so we can inspect the actual HTTP
+    # response instead of pytest re-raising the underlying exception.
+    with TestClient(app, raise_server_exceptions=False) as unsafe_client:
+        r = upload_file(unsafe_client, headers)
+
+    assert r.status_code == 500
+    assert r.json() == {"error": {"code": "INTERNAL_SERVER_ERROR", "message": "An unexpected error occurred."}}
+    assert "hunter2" not in r.text
+    assert "Traceback" not in r.text
+    assert "RuntimeError" not in r.text
+
+
 def test_list_meetings_only_returns_own_meetings(client, auth_headers):
     headers_a = auth_headers(email="a@example.com")
     headers_b = auth_headers(email="b@example.com")
@@ -132,4 +162,26 @@ def test_delete_meeting_by_non_owner_is_forbidden(client, auth_headers):
     meeting_id = upload_file(client, headers_a).json()["id"]
 
     r = client.delete(f"/api/v1/meetings/{meeting_id}", headers=headers_b)
+    assert r.status_code == 403
+
+
+def test_meeting_detail_includes_empty_transcript_and_lists_before_processing(client, auth_headers):
+    headers = auth_headers()
+    meeting_id = upload_file(client, headers).json()["id"]
+
+    r = client.get(f"/api/v1/meetings/{meeting_id}/detail", headers=headers)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["id"] == meeting_id
+    assert body["transcript"] is None
+    assert body["action_items"] == []
+    assert body["decisions"] == []
+
+
+def test_meeting_detail_by_non_owner_is_forbidden(client, auth_headers):
+    headers_a = auth_headers(email="detail-owner@example.com")
+    headers_b = auth_headers(email="detail-intruder@example.com")
+    meeting_id = upload_file(client, headers_a).json()["id"]
+
+    r = client.get(f"/api/v1/meetings/{meeting_id}/detail", headers=headers_b)
     assert r.status_code == 403

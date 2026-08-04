@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-fraunces: "Fraunces", Georgia, serif;
+  --font-inter: "Inter", system-ui, sans-serif;
+  --font-plex-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-bg: theme("colors.bone.50");
+  --color-surface: #ffffff;
+  --color-text: theme("colors.ink.900");
+  --color-muted: theme("colors.ink.500");
+  --color-border: theme("colors.bone.300");
+}
+
+.dark {
+  --color-bg: theme("colors.ink.950");
+  --color-surface: theme("colors.ink.900");
+  --color-text: theme("colors.bone.50");
+  --color-muted: theme("colors.ink.500");
+  --color-border: theme("colors.ink.700");
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-inter);
+}
+
+/* Respect reduced-motion preferences (frontend-design skill -> quality floor). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Visible keyboard focus everywhere -- never suppressed. */
+:focus-visible {
+  outline: 2px solid theme("colors.amber.500");
+  outline-offset: 2px;
+}

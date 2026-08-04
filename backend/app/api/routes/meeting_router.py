@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import get_current_user
 from app.database.session import get_db
 from app.models.user import User
-from app.schemas.meeting import MeetingDownloadUrlResponse, MeetingListResponse, MeetingOut
+from app.schemas.meeting import MeetingDetailOut, MeetingDownloadUrlResponse, MeetingListResponse, MeetingOut
 from app.services.meeting_service import MeetingService
 
 router = APIRouter(prefix="/meetings", tags=["meetings"])
@@ -43,6 +43,20 @@ def get_meeting(
     db: Session = Depends(get_db),
 ) -> MeetingOut:
     return MeetingService(db).get_owned_meeting(user_id=current_user.id, meeting_id=meeting_id)
+
+
+@router.get("/{meeting_id}/detail", response_model=MeetingDetailOut)
+def get_meeting_detail(
+    meeting_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MeetingDetailOut:
+    """
+    Full meeting detail per PRD.md -> Meeting Details: transcript, summary,
+    action items, and decisions alongside the meeting metadata.
+    """
+    meeting = MeetingService(db).get_owned_meeting(user_id=current_user.id, meeting_id=meeting_id)
+    return meeting
 
 
 @router.get("/{meeting_id}/download-url", response_model=MeetingDownloadUrlResponse)
