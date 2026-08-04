@@ -57,9 +57,16 @@ def client(db_session, monkeypatch):
     fake_storage = FakeS3Storage()
     monkeypatch.setattr("app.services.meeting_service.get_s3_storage", lambda: fake_storage)
 
+    queued_meeting_ids: list[str] = []
+    monkeypatch.setattr(
+        "app.services.meeting_service.enqueue_meeting_processing",
+        lambda meeting_id: queued_meeting_ids.append(str(meeting_id)),
+    )
+
     app.dependency_overrides[get_db] = _override_get_db
     with TestClient(app) as test_client:
         test_client.fake_storage = fake_storage  # type: ignore[attr-defined]
+        test_client.queued_meeting_ids = queued_meeting_ids  # type: ignore[attr-defined]
         yield test_client
     app.dependency_overrides.clear()
 

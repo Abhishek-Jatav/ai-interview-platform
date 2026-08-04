@@ -11,6 +11,7 @@ from app.core.logging import get_logger
 from app.models.meeting import Meeting
 from app.repositories.meeting_repository import MeetingRepository
 from app.storage.s3_storage import S3Storage, get_s3_storage
+from app.workers.queue import enqueue_meeting_processing
 
 logger = get_logger(__name__)
 
@@ -39,10 +40,12 @@ class MeetingService:
             original_filename=file.filename or "upload",
         )
 
-        # Phase 6 (Background Processing) hooks in here: queue a Celery
-        # task to extract audio, transcribe, run AI analysis, and embed.
-        # Intentionally not wired yet -- see app/workers/.
-        logger.info("Meeting %s uploaded for user %s, awaiting Phase 6 processing queue", meeting.id, user_id)
+        # Phase 6 (Background Processing): queue the async pipeline that
+        # extracts audio, transcribes, runs AI analysis, and embeds. The
+        # individual AI steps are still stubs until Phases 7-9 land, but
+        # the queue -> worker -> status-transition plumbing is real.
+        enqueue_meeting_processing(meeting.id)
+        logger.info("Meeting %s uploaded for user %s and queued for processing", meeting.id, user_id)
 
         return meeting
 
