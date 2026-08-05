@@ -86,7 +86,7 @@ def generate_structured(*, prompt: str, response_schema: type[SchemaT], system_i
         raise AIGenerationError(f"Gemini provider error / model unavailable: {exc}") from exc
     except TimeoutError as exc:
         raise AIGenerationError("Gemini request timed out.") from exc
-    except Exception as exc:  # noqa: BLE001 - any other SDK/network failure
+    except Exception as exc:
         raise AIGenerationError(f"Unexpected error calling Gemini: {exc}") from exc
 
     if response.parsed is not None:

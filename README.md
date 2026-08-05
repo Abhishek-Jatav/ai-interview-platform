@@ -54,13 +54,29 @@ Phase 0 (Project Foundation) is complete: repository skeleton, documentation, `.
 and environment file examples are in place. Next up is Phase 1 (Product & Design), then
 Phase 2 (Database).
 
-## Local Development (once Phase 3+/10+ scaffolding lands)
+## Local Development
+
+### Option A: Docker Compose (recommended)
+
+This spins up Postgres, Redis, the backend, a Celery worker, and the frontend together.
+
+```bash
+cp backend/.env.example backend/.env   # fill in GEMINI_API_KEY, AWS_* creds, etc.
+docker compose up --build
+```
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8000/docs
+- Migrations run automatically on backend/worker startup (see `backend/docker-entrypoint.sh`).
+
+### Option B: Run natively (once Phase 3+/10+ scaffolding lands)
 
 ```bash
 # Backend
 cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+alembic upgrade head
 uvicorn app.main:app --reload
 
 # Frontend

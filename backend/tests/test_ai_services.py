@@ -128,7 +128,11 @@ def test_summary_service_maps_schema_to_dataclass(monkeypatch):
 
 
 def test_action_item_service_preserves_null_assignee_and_deadline(monkeypatch):
-    from app.ai.action_item_service import _ActionItemSchema, _ActionItemsSchema, extract_action_items
+    from app.ai.action_item_service import (
+        _ActionItemSchema,
+        _ActionItemsSchema,
+        extract_action_items,
+    )
 
     fake = _ActionItemsSchema(
         action_items=[
@@ -145,7 +149,11 @@ def test_action_item_service_preserves_null_assignee_and_deadline(monkeypatch):
 
 
 def test_decision_service_maps_schema_to_dataclass(monkeypatch):
-    from app.ai.decision_service import _DecisionSchema, _DecisionsSchema, extract_decisions
+    from app.ai.decision_service import (
+        _DecisionSchema,
+        _DecisionsSchema,
+        extract_decisions,
+    )
 
     fake = _DecisionsSchema(
         decisions=[

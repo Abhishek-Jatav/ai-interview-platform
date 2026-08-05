@@ -15,14 +15,14 @@ from app.models.transcript import Transcript
 from app.models.user import User
 
 __all__ = [
-    "Base",
-    "User",
-    "Meeting",
-    "MeetingStatus",
-    "MeetingFileType",
-    "Transcript",
     "ActionItem",
+    "Base",
     "Decision",
     "Embedding",
+    "Meeting",
+    "MeetingFileType",
+    "MeetingStatus",
     "SearchHistory",
+    "Transcript",
+    "User",
 ]

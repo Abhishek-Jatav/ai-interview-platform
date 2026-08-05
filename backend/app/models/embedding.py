@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import BigInteger, Float, ForeignKey, Index, Integer, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -8,6 +9,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base import Base
 from app.models.mixins import TimestampMixin, UUIDPrimaryKeyMixin
 
+if TYPE_CHECKING:
+    from app.models.meeting import Meeting
 
 class Embedding(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """
@@ -41,7 +44,7 @@ class Embedding(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     end_char: Mapped[int | None] = mapped_column(Integer, nullable=True)
     timestamp_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
 
-    meeting: Mapped["Meeting"] = relationship(back_populates="embeddings")
+    meeting: Mapped[Meeting] = relationship(back_populates="embeddings")
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Embedding id={self.id} meeting_id={self.meeting_id} faiss_id={self.faiss_id}>"

@@ -1,0 +1,19 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = [
+    "E501",   # line length is handled by formatting, not a hard lint failure
+    "UP042",  # `class X(str, Enum)` vs `enum.StrEnum` -- functionally equivalent, not worth the churn
+    "B008",   # `Depends(...)` in argument defaults is the standard FastAPI idiom, not a bug
+    "UP047",  # TypeVar-based generics are still valid; not worth converting to PEP 695 syntax right now
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["I001"]  # local imports inside test functions are intentional (lazy imports for mocking)
+
+[tool.black]
+line-length = 120
+target-version = ["py312"]

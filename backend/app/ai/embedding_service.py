@@ -95,7 +95,7 @@ def embed_transcript(*, meeting_id: str, transcript_text: str) -> list[EmbeddedC
     manager.add_vectors(faiss_ids, vectors.copy())
 
     results: list[EmbeddedChunk] = []
-    for index, ((chunk_text, start_char, end_char), faiss_id) in enumerate(zip(chunks, faiss_ids)):
+    for index, ((chunk_text, start_char, end_char), faiss_id) in enumerate(zip(chunks, faiss_ids, strict=True)):
         results.append(
             EmbeddedChunk(
                 chunk_index=index,

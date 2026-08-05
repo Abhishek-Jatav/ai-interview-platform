@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, ForeignKey, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -8,6 +9,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base import Base
 from app.models.mixins import TimestampMixin, UUIDPrimaryKeyMixin
 
+if TYPE_CHECKING:
+    from app.models.meeting import Meeting
 
 class Transcript(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "transcripts"
@@ -37,7 +40,7 @@ class Transcript(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     summary_conclusions: Mapped[list | None] = mapped_column(JSON, nullable=True)
     summary_key_takeaways: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
-    meeting: Mapped["Meeting"] = relationship(back_populates="transcript")
+    meeting: Mapped[Meeting] = relationship(back_populates="transcript")
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Transcript id={self.id} meeting_id={self.meeting_id}>"

@@ -13,7 +13,6 @@ itself rather than merely filtered afterward.
 from __future__ import annotations
 
 import json
-import os
 import threading
 from pathlib import Path
 
@@ -91,7 +90,7 @@ class FaissIndexManager:
             k = min(top_k, len(allowed_ids))
             scores, ids = self._index.search(query_vector, k, params=params)
 
-        results = [(int(i), float(s)) for i, s in zip(ids[0], scores[0]) if i != -1]
+        results = [(int(i), float(s)) for i, s in zip(ids[0], scores[0], strict=True) if i != -1]
         return results
 
 

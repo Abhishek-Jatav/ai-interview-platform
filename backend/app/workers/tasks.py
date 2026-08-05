@@ -18,10 +18,10 @@ from __future__ import annotations
 
 import uuid
 
-from app.ai.audio_extraction_service import extract_audio
-from app.ai.embedding_service import embed_transcript
 from app.ai.action_item_service import extract_action_items
+from app.ai.audio_extraction_service import extract_audio
 from app.ai.decision_service import extract_decisions
+from app.ai.embedding_service import embed_transcript
 from app.ai.gemini_client import AIGenerationError
 from app.ai.summary_service import generate_summary
 from app.ai.transcription_service import transcribe_meeting
@@ -129,7 +129,7 @@ def process_meeting_task(self, meeting_id: str) -> None:
             db.commit()
             logger.warning("Meeting %s processing incomplete: %s", meeting_id, exc)
 
-        except Exception as exc:  # noqa: BLE001 - must never crash the worker
+        except Exception as exc:
             db.rollback()
             meeting = db.get(Meeting, meeting_uuid)
             meeting.status = MeetingStatus.FAILED

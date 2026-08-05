@@ -7,7 +7,6 @@ read them and provides safe defaults for non-secret values.
 """
 
 from functools import lru_cache
-from typing import List
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -66,11 +65,11 @@ class Settings(BaseSettings):
     )
 
     @property
-    def cors_origins_list(self) -> List[str]:
+    def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     @property
-    def allowed_upload_extensions_list(self) -> List[str]:
+    def allowed_upload_extensions_list(self) -> list[str]:
         return [ext.strip().lower() for ext in self.allowed_upload_extensions.split(",") if ext.strip()]
 
 

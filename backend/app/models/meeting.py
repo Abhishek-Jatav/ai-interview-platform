@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import enum
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Enum, ForeignKey, Index, Integer, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -9,6 +10,12 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base import Base
 from app.models.mixins import TimestampMixin, UUIDPrimaryKeyMixin
 
+if TYPE_CHECKING:
+    from app.models.action_item import ActionItem
+    from app.models.decision import Decision
+    from app.models.embedding import Embedding
+    from app.models.transcript import Transcript
+    from app.models.user import User
 
 class MeetingStatus(str, enum.Enum):
     UPLOADED = "UPLOADED"
@@ -52,21 +59,21 @@ class Meeting(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     failure_reason: Mapped[str | None] = mapped_column(String(1000), nullable=True)
 
-    user: Mapped["User"] = relationship(back_populates="meetings")
-    transcript: Mapped["Transcript | None"] = relationship(
+    user: Mapped[User] = relationship(back_populates="meetings")
+    transcript: Mapped[Transcript | None] = relationship(
         back_populates="meeting",
         cascade="all, delete-orphan",
         uselist=False,
     )
-    action_items: Mapped[list["ActionItem"]] = relationship(
+    action_items: Mapped[list[ActionItem]] = relationship(
         back_populates="meeting",
         cascade="all, delete-orphan",
     )
-    decisions: Mapped[list["Decision"]] = relationship(
+    decisions: Mapped[list[Decision]] = relationship(
         back_populates="meeting",
         cascade="all, delete-orphan",
     )
-    embeddings: Mapped[list["Embedding"]] = relationship(
+    embeddings: Mapped[list[Embedding]] = relationship(
         back_populates="meeting",
         cascade="all, delete-orphan",
     )

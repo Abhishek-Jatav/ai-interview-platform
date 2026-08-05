@@ -9,7 +9,6 @@ place in the app that should import boto3 directly.
 from __future__ import annotations
 
 import uuid
-from datetime import timedelta
 
 import boto3
 from botocore.client import Config as BotoConfig
