@@ -39,7 +39,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
       <div>
         <h1 className="font-display text-2xl font-semibold text-[var(--color-text)]">Create your account</h1>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
@@ -54,7 +54,6 @@ export function RegisterForm() {
         value={name}
         onChange={(e) => setName(e.target.value)}
         error={fieldErrors.name}
-        required
       />
       <Input
         label="Email"
@@ -64,7 +63,6 @@ export function RegisterForm() {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         error={fieldErrors.email}
-        required
       />
       <Input
         label="Password"
@@ -74,7 +72,6 @@ export function RegisterForm() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         error={fieldErrors.password}
-        required
       />
 
       <Button type="submit" isLoading={isSubmitting}>

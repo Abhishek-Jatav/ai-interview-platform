@@ -34,7 +34,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
       <div>
         <h1 className="font-display text-2xl font-semibold text-[var(--color-text)]">Welcome back</h1>
         <p className="mt-1 text-sm text-[var(--color-muted)]">Sign in to your meeting intelligence workspace.</p>
@@ -47,7 +47,6 @@ export function LoginForm() {
         autoComplete="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        required
       />
       <Input
         label="Password"
@@ -56,7 +55,6 @@ export function LoginForm() {
         autoComplete="current-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        required
       />
 
       {formError ? <p className="text-sm text-rose-500">{formError}</p> : null}
