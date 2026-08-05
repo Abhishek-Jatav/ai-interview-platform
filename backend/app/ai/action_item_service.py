@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, Field
 
-from app.ai.gemini_client import generate_structured
+from app.ai.gemini_client import generate_structured, none_if_blank
 
 _SYSTEM_INSTRUCTION = (
     "You extract action items from meeting transcripts. An action item is a "
@@ -61,9 +61,9 @@ def extract_action_items(*, transcript_text: str) -> list[ExtractedActionItem]:
     return [
         ExtractedActionItem(
             task=item.task,
-            assignee=item.assignee,
-            deadline=item.deadline,
-            context=item.context,
+            assignee=none_if_blank(item.assignee),
+            deadline=none_if_blank(item.deadline),
+            context=none_if_blank(item.context),
             confidence=item.confidence,
         )
         for item in result.action_items

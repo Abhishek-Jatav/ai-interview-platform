@@ -148,6 +148,32 @@ def test_action_item_service_preserves_null_assignee_and_deadline(monkeypatch):
     assert result[0].deadline is None
 
 
+def test_action_item_service_normalizes_blank_strings_to_none(monkeypatch):
+    """
+    Rules.md -> AI Hallucination Boundary: even if Gemini returns an empty
+    string instead of null (despite the prompt), it must be normalized to
+    None rather than stored as a fake-looking blank value.
+    """
+    from app.ai.action_item_service import (
+        _ActionItemSchema,
+        _ActionItemsSchema,
+        extract_action_items,
+    )
+
+    fake = _ActionItemsSchema(
+        action_items=[
+            _ActionItemSchema(task="Follow up with client", assignee="  ", deadline="", context="", confidence=0.6)
+        ]
+    )
+    monkeypatch.setattr("app.ai.action_item_service.generate_structured", lambda **kwargs: fake)
+
+    result = extract_action_items(transcript_text="some transcript")
+
+    assert result[0].assignee is None
+    assert result[0].deadline is None
+    assert result[0].context is None
+
+
 def test_decision_service_maps_schema_to_dataclass(monkeypatch):
     from app.ai.decision_service import (
         _DecisionSchema,

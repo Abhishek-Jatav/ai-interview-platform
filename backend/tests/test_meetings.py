@@ -2,10 +2,25 @@
 
 import io
 
+# Minimal valid magic bytes per extension, so uploads pass content
+# signature validation (see app/core/file_validation.py) regardless of
+# which filename/extension a given test exercises.
+_MP3_HEADER = b"ID3\x03\x00\x00\x00\x00\x00\x00"
+_MP4_HEADER = b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00"
+_WAV_HEADER = b"RIFF\x24\x00\x00\x00WAVEfmt "
+
+_HEADERS_BY_EXTENSION = {
+    ".mp3": _MP3_HEADER,
+    ".mp4": _MP4_HEADER,
+    ".wav": _WAV_HEADER,
+}
+
 
 def upload_file(client, headers, filename="standup.mp3", content=b"fake audio bytes", title=None):
     data = {"title": title} if title else {}
-    files = {"file": (filename, io.BytesIO(content), "audio/mpeg")}
+    extension = "." + filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+    header = _HEADERS_BY_EXTENSION.get(extension, _MP3_HEADER)
+    files = {"file": (filename, io.BytesIO(header + content), "audio/mpeg")}
     return client.post("/api/v1/meetings", headers=headers, data=data, files=files)
 
 
@@ -35,7 +50,7 @@ def test_upload_meeting_defaults_title_to_filename(client, auth_headers):
 
 def test_upload_meeting_classifies_video(client, auth_headers):
     headers = auth_headers()
-    files = {"file": ("call.mp4", io.BytesIO(b"fake video bytes"), "video/mp4")}
+    files = {"file": ("call.mp4", io.BytesIO(_MP4_HEADER + b"fake video bytes"), "video/mp4")}
     r = client.post("/api/v1/meetings", headers=headers, files=files)
     assert r.status_code == 201
     assert r.json()["file_type"] == "VIDEO"
@@ -55,6 +70,27 @@ def test_upload_meeting_rejects_empty_file(client, auth_headers):
     r = client.post("/api/v1/meetings", headers=headers, files=files)
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "EMPTY_FILE"
+
+
+def test_upload_meeting_rejects_content_that_doesnt_match_extension(client, auth_headers):
+    """
+    Rules.md -> File Upload Rules: never trust the client-supplied
+    filename. A file renamed to .mp3 whose actual bytes are something else
+    entirely (e.g. plain text) must be rejected, not silently accepted.
+    """
+    headers = auth_headers()
+    files = {"file": ("totally-not-audio.mp3", io.BytesIO(b"this is just plain text, not an mp3"), "audio/mpeg")}
+    r = client.post("/api/v1/meetings", headers=headers, files=files)
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] == "FILE_CONTENT_MISMATCH"
+
+
+def test_upload_meeting_accepts_wav_with_correct_signature(client, auth_headers):
+    headers = auth_headers()
+    files = {"file": ("clip.wav", io.BytesIO(_WAV_HEADER + b"rest of file"), "audio/wav")}
+    r = client.post("/api/v1/meetings", headers=headers, files=files)
+    assert r.status_code == 201
+    assert r.json()["file_type"] == "AUDIO"
 
 
 def test_upload_stores_object_in_storage_backend(client, auth_headers):

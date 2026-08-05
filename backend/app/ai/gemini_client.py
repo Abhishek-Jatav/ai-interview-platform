@@ -38,6 +38,19 @@ class AIGenerationError(Exception):
     """
 
 
+def none_if_blank(value: str | None) -> str | None:
+    """
+    Defense in depth for Rules.md -> AI Hallucination Boundary: prompts
+    ask Gemini to return null when a field isn't stated, but models
+    sometimes return an empty (or whitespace-only) string instead.
+    Normalize that here rather than trusting the prompt alone.
+    """
+    if value is None:
+        return None
+    stripped = value.strip()
+    return stripped or None
+
+
 @lru_cache
 def _get_client():
     # Imported lazily so plain API requests / tests that never touch

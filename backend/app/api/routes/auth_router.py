@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import get_current_user
 from app.database.session import get_db
 from app.models.user import User
-from app.schemas.auth import LoginRequest, TokenResponse
+from app.schemas.auth import AccessTokenResponse, LoginRequest, RefreshRequest, TokenResponse
 from app.schemas.user import UserCreate, UserOut
 from app.services.auth_service import AuthService
 
@@ -21,6 +21,11 @@ def register(payload: UserCreate, db: Session = Depends(get_db)) -> User:
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
     return AuthService(db).login(email=payload.email, password=payload.password)
+
+
+@router.post("/refresh", response_model=AccessTokenResponse)
+def refresh(payload: RefreshRequest, db: Session = Depends(get_db)) -> AccessTokenResponse:
+    return AuthService(db).refresh_access_token(payload.refresh_token)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

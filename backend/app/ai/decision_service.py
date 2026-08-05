@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, Field
 
-from app.ai.gemini_client import generate_structured
+from app.ai.gemini_client import generate_structured, none_if_blank
 
 _SYSTEM_INSTRUCTION = (
     "You extract concrete decisions from meeting transcripts. A decision is "
@@ -60,8 +60,8 @@ def extract_decisions(*, transcript_text: str) -> list[ExtractedDecision]:
     return [
         ExtractedDecision(
             decision=item.decision,
-            context=item.context,
-            supporting_discussion=item.supporting_discussion,
+            context=none_if_blank(item.context),
+            supporting_discussion=none_if_blank(item.supporting_discussion),
             timestamp_seconds=item.timestamp_seconds,
         )
         for item in result.decisions

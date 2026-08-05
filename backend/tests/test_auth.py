@@ -94,3 +94,34 @@ def test_logout_requires_auth_and_succeeds(client):
     token = login(client).json()["access_token"]
     r = client.post("/api/v1/auth/logout", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 204
+
+
+def test_refresh_issues_new_access_token(client):
+    register(client)
+    refresh_token = login(client).json()["refresh_token"]
+
+    r = client.post("/api/v1/auth/refresh", json={"refresh_token": refresh_token})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["access_token"]
+    assert body["token_type"] == "bearer"
+
+    # The newly-issued access token should actually work.
+    r2 = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {body['access_token']}"})
+    assert r2.status_code == 200
+    assert r2.json()["email"] == "test@example.com"
+
+
+def test_refresh_rejects_an_access_token(client):
+    register(client)
+    access_token = login(client).json()["access_token"]
+
+    r = client.post("/api/v1/auth/refresh", json={"refresh_token": access_token})
+    assert r.status_code == 401
+    assert r.json()["error"]["code"] == "INVALID_TOKEN"
+
+
+def test_refresh_rejects_garbage_token(client):
+    r = client.post("/api/v1/auth/refresh", json={"refresh_token": "not-a-real-token"})
+    assert r.status_code == 401
+    assert r.json()["error"]["code"] == "INVALID_TOKEN"

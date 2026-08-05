@@ -14,6 +14,7 @@ Read these in order before writing code:
 4. [`Design.md`](./Design.md) — visual/UX design system (draft, finalized in Phase 1).
 5. [`CodingStandards.md`](./CodingStandards.md) — naming conventions and formatting.
 6. [`Phases.md`](./Phases.md) — build order; **do not skip ahead**.
+7. [`SECURITY.md`](./SECURITY.md) — Phase 21 security review: what's enforced in code vs. what needs infra configuration.
 
 ## Tech Stack
 
