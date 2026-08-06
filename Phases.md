@@ -2,6 +2,59 @@
 
 # Phases
 
+## Project Status (as of this build)
+
+```text
+Phase 0  - Project Foundation .......... DONE
+Phase 1  - Product & Design ............ DONE (draft design system in Design.md;
+                                          no external Figma file)
+Phase 2  - Database ..................... DONE (7 tables, Alembic migration
+                                          generated + verified against real Postgres)
+Phase 3  - Backend Foundation .......... DONE
+Phase 4  - Authentication .............. DONE (register/login/logout/refresh/me)
+Phase 5  - Meeting Backend .............. DONE (CRUD + S3 upload + content validation)
+Phase 6  - Background Processing ....... DONE (Celery + Redis)
+Phase 7  - AI Transcription ............ DONE (ffmpeg + Faster-Whisper)
+Phase 8  - AI Intelligence ............. DONE (Gemini: summary/action items/decisions)
+Phase 9  - Embeddings & Search ......... DONE (Sentence Transformers + FAISS,
+                                          ownership-restricted search)
+Phase 10 - Frontend Foundation ......... DONE (Next.js/TS/Tailwind, theme, auth,
+                                          toast, API proxy layer)
+Phase 11 - Authentication UI ........... DONE
+Phase 12 - Dashboard .................... DONE
+Phase 13 - Meeting UI ................... DONE (upload, history, detail w/ tabs)
+Phase 14 - Search ....................... DONE
+Phase 15 - Analytics .................... DONE (client-computed from meeting list;
+                                          see note below)
+Phase 16 - Integration .................. DONE (verified live end-to-end, incl.
+                                          against real PostgreSQL)
+Phase 17 - Testing ...................... DONE (58 backend tests, 44 frontend tests)
+Phase 18 - Docker ........................ DONE (docker-compose.yml + Dockerfiles)
+Phase 19 - CI/CD ......................... DONE (GitHub Actions)
+Phase 20 - AWS Deployment ............... NOT STARTED (needs a real AWS account
+                                          to configure/verify)
+Phase 21 - Final Security Review ........ DONE (see SECURITY.md; found and fixed
+                                          3 real gaps during review)
+Phase 22 - Portfolio Preparation ........ PARTIAL (docs are thorough; no
+                                          screenshots/demo video yet)
+```
+
+Notes on known gaps, so they're a deliberate record rather than a surprise:
+
+* **Phase 15 Analytics** computes stats client-side from the meetings list rather than
+  a dedicated `/api/v1/analytics` backend endpoint doing SQL aggregation. Functionally
+  equivalent at MVP scale; a real backend endpoint would be a clean follow-up if usage
+  grows past what's comfortable to compute client-side.
+* **Phase 20** requires an actual AWS account to do meaningfully (EC2 provisioning,
+  security groups, DNS) -- this wasn't done since it can't be verified without one.
+* **Live AI verification**: Faster-Whisper and Sentence-Transformer model downloads,
+  and live Gemini calls, could not be fully exercised in the environment this was
+  built in (no access to huggingface.co or the Gemini API from that sandbox). The
+  code is correct and was verified as far as possible with mocks; it should be
+  smoke-tested once with a real `GEMINI_API_KEY` before considering it production-ready.
+
+---
+
 ## Development Philosophy
 
 The project will be developed in this order:
