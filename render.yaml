@@ -1,0 +1,136 @@
+# Render Blueprint -- deploys the backend (web + Celery worker + Redis).
+#
+# The frontend is deployed separately on Netlify (see frontend/netlify.toml)
+# and Postgres is Neon (external, not defined here) -- see Architecture.md's
+# deployment architecture. Redis IS defined here as a Render-managed Key
+# Value instance since it's cheap/simple to co-locate with the backend.
+#
+# Usage: In the Render Dashboard, "New +" -> "Blueprint", point it at this
+# repo. Render will read this file and propose the three resources below.
+# You'll be prompted to fill in every `sync: false` variable yourself
+# (secrets are never stored in this file or in git).
+#
+# Full reference: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: ami-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    # "starter" (512MB RAM) is too small: this service loads the
+    # Sentence-Transformers embedding model (+ torch) to embed search
+    # queries. "standard" gives it room; downgrade only if you've
+    # verified it fits in less.
+    plan: standard
+    region: oregon
+    healthCheckPath: /api/v1/health
+    envVars:
+      - fromGroup: ami-backend-shared
+
+  - type: worker
+    name: ami-worker
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: celery -A app.workers.celery_app worker --loglevel=info
+    # This is the heaviest service: Faster-Whisper + Sentence-Transformers
+    # + torch all load here during meeting processing. "standard" is the
+    # realistic minimum; bump to "pro" if you see OOM restarts.
+    plan: standard
+    region: oregon
+    envVars:
+      - fromGroup: ami-backend-shared
+
+  - type: keyvalue
+    name: ami-redis
+    plan: starter
+    region: oregon
+    ipAllowList: [] # empty = only reachable from other services in this workspace, not the public internet
+
+envVarGroups:
+  - name: ami-backend-shared
+    envVars:
+      # --- App ---
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+
+      # --- Database (Neon PostgreSQL -- external, not managed by this Blueprint) ---
+      # Paste your Neon "pooled connection" string here, rewritten for
+      # SQLAlchemy: postgresql+psycopg://USER:PASSWORD@HOST/DBNAME?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+
+      # --- Auth / JWT ---
+      - key: JWT_SECRET
+        generateValue: true # Render generates a random secret; you never see/set it manually
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "7"
+
+      # --- CORS: your Netlify frontend URL(s), comma-separated ---
+      # e.g. https://ai-meeting-intelligence.netlify.app,https://your-custom-domain.com
+      - key: CORS_ORIGINS
+        sync: false
+
+      # --- Redis / Celery (wired to the ami-redis service above) ---
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: ami-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: ami-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: keyvalue
+          name: ami-redis
+          property: connectionString
+
+      # --- AWS S3 ---
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_S3_BUCKET_NAME
+        sync: false
+
+      # --- AI (Gemini) ---
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+
+      # --- Speech-to-Text ---
+      - key: WHISPER_MODEL_SIZE
+        value: base
+      - key: WHISPER_DEVICE
+        value: cpu
+
+      # --- Embeddings / Vector Search ---
+      - key: EMBEDDING_MODEL_NAME
+        value: all-MiniLM-L6-v2
+      - key: FAISS_INDEX_PATH
+        value: /app/storage/faiss_index
+      # REQUIRED on Render specifically: the web and worker services below
+      # have separate filesystems, so the FAISS index must sync through S3
+      # or the worker's embeddings would be invisible to search. See
+      # app/ai/faiss_index.py for how this works.
+      - key: FAISS_S3_SYNC_PREFIX
+        value: faiss-index
+
+      # --- File Upload Limits ---
+      - key: MAX_UPLOAD_SIZE_MB
+        value: "500"
+      - key: ALLOWED_UPLOAD_EXTENSIONS
+        value: ".mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4,.mov,.webm,.mkv,.avi"

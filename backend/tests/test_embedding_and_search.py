@@ -99,6 +99,77 @@ def test_faiss_manager_search_within_ids_excludes_other_ids(tmp_path):
     assert returned_ids == {ids[1], ids[2]}
 
 
+def test_faiss_manager_without_remote_sync_is_a_pure_noop_for_refresh(tmp_path):
+    """Local-only usage (no storage configured) must behave exactly as before."""
+    mgr = FaissIndexManager(str(tmp_path / "index.faiss"), dimension=4)
+    ids = mgr.allocate_ids(1)
+    mgr.add_vectors(ids, np.array([[1, 0, 0, 0]], dtype="float32"))
+
+    mgr.refresh_from_remote()  # must not raise, must not touch anything
+
+    hits = mgr.search_within_ids(np.array([[1, 0, 0, 0]], dtype="float32"), allowed_ids=ids, top_k=1)
+    assert hits[0][0] == ids[0]
+
+
+def test_faiss_manager_syncs_writes_to_remote_storage(tmp_path):
+    """
+    Simulates the Render deployment scenario: a 'worker' instance writes
+    vectors and syncs to S3, then a separate 'web' instance (different
+    local disk) refreshes from remote and can see them.
+    """
+    from tests.fakes import FakeS3Storage
+
+    fake_storage = FakeS3Storage()
+
+    worker_mgr = FaissIndexManager(
+        str(tmp_path / "worker" / "index.faiss"),
+        dimension=4,
+        storage=fake_storage,
+        remote_prefix="faiss-index",
+    )
+    ids = worker_mgr.allocate_ids(2)
+    worker_mgr.add_vectors(ids, np.array([[1, 0, 0, 0], [0, 1, 0, 0]], dtype="float32"))
+
+    # A second manager pointed at a *different* local path, sharing only
+    # the fake remote storage -- standing in for the web service's
+    # separate filesystem on Render.
+    web_mgr = FaissIndexManager(
+        str(tmp_path / "web" / "index.faiss"),
+        dimension=4,
+        storage=fake_storage,
+        remote_prefix="faiss-index",
+    )
+    web_mgr.refresh_from_remote()
+
+    hits = web_mgr.search_within_ids(np.array([[1, 0, 0, 0]], dtype="float32"), allowed_ids=ids, top_k=2)
+    assert hits[0][0] == ids[0]
+
+
+def test_faiss_manager_remote_sync_failure_does_not_crash_writes(tmp_path):
+    """A broken S3 sync must not break the underlying embedding write."""
+
+    class BrokenStorage:
+        def download_to_path(self, key, local_path):
+            raise RuntimeError("simulated S3 outage")
+
+        def upload_fileobj(self, fileobj, key, content_type=None):
+            raise RuntimeError("simulated S3 outage")
+
+    mgr = FaissIndexManager(
+        str(tmp_path / "index.faiss"),
+        dimension=4,
+        storage=BrokenStorage(),
+        remote_prefix="faiss-index",
+    )
+    ids = mgr.allocate_ids(1)
+
+    # Should not raise despite the broken storage backend.
+    mgr.add_vectors(ids, np.array([[1, 0, 0, 0]], dtype="float32"))
+
+    hits = mgr.search_within_ids(np.array([[1, 0, 0, 0]], dtype="float32"), allowed_ids=ids, top_k=1)
+    assert hits[0][0] == ids[0]
+
+
 # --- embed_transcript (mocked model, real FaissIndexManager) ---
 
 

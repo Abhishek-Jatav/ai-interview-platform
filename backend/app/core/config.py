@@ -52,6 +52,13 @@ class Settings(BaseSettings):
     # --- Embeddings / Vector Search ---
     embedding_model_name: str = "all-MiniLM-L6-v2"
     faiss_index_path: str = "./storage/faiss_index"
+    # When set, FAISS index writes/reads sync through S3 under this key
+    # prefix, so a separately-deployed web service and worker (e.g. on
+    # Render, where each has its own filesystem) share the same index
+    # instead of the worker's embeddings being invisible to search.
+    # Empty (default) = local-disk-only, correct for Docker Compose /
+    # single-instance deployments where web and worker share a volume.
+    faiss_s3_sync_prefix: str = ""
 
     # --- File Upload Limits ---
     max_upload_size_mb: int = 500

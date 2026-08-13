@@ -52,6 +52,7 @@ def search_meetings(*, db: Session, user_id: uuid.UUID, query_text: str, top_k: 
     query_vector = model.encode([query_text], convert_to_numpy=True, normalize_embeddings=False).astype("float32")
 
     manager = get_faiss_manager(dimension=query_vector.shape[1])
+    manager.refresh_from_remote()  # no-op unless FAISS_S3_SYNC_PREFIX is configured
     hits = manager.search_within_ids(
         query_vector,
         allowed_ids=list(embeddings_by_faiss_id.keys()),

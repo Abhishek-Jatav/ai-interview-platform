@@ -1,0 +1,14 @@
+# Netlify config for the Next.js frontend.
+#
+# This repo has both backend/ and frontend/ at its root, so in the Netlify
+# UI (Site configuration -> Build & deploy -> Build settings), set:
+#   Base directory: frontend
+# so Netlify finds this file and runs commands relative to frontend/.
+#
+# Full reference: https://docs.netlify.com/build/configure-builds/file-based-configuration/
+
+[build]
+  command = "npm run build"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

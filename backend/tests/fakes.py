@@ -18,6 +18,12 @@ class FakeS3Storage:
         fileobj.seek(0)
         self.objects[object_key] = fileobj.read()
 
+    def download_to_path(self, object_key: str, local_path: str) -> None:
+        if object_key not in self.objects:
+            raise FileNotFoundError(f"No such fake object: {object_key}")
+        with open(local_path, "wb") as f:
+            f.write(self.objects[object_key])
+
     def generate_presigned_download_url(self, object_key: str, expires_in_seconds: int = 3600) -> str:
         return f"https://fake-s3.test/{object_key}?expires_in={expires_in_seconds}"
 
