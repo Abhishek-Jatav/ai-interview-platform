@@ -78,6 +78,18 @@ export interface SearchResponse {
   results: SearchResultItem[];
 }
 
+export interface Analytics {
+  total_meetings: number;
+  uploaded_meetings: number;
+  processing_meetings: number;
+  completed_meetings: number;
+  failed_meetings: number;
+  total_duration_seconds: number;
+  search_count: number;
+  member_since: string;
+  most_recent_meeting_at: string | null;
+}
+
 export interface ApiErrorBody {
   error: {
     code: string;

@@ -24,8 +24,9 @@ Phase 11 - Authentication UI ........... DONE
 Phase 12 - Dashboard .................... DONE
 Phase 13 - Meeting UI ................... DONE (upload, history, detail w/ tabs)
 Phase 14 - Search ....................... DONE
-Phase 15 - Analytics .................... DONE (client-computed from meeting list;
-                                          see note below)
+Phase 15 - Analytics .................... DONE (real backend endpoint with SQL
+                                          aggregation, per-user scoped, tested
+                                          against SQLite and real PostgreSQL)
 Phase 16 - Integration .................. DONE (verified live end-to-end, incl.
                                           against real PostgreSQL)
 Phase 17 - Testing ...................... DONE (58 backend tests, 44 frontend tests)
@@ -41,12 +42,10 @@ Phase 22 - Portfolio Preparation ........ PARTIAL (docs are thorough; no
 
 Notes on known gaps, so they're a deliberate record rather than a surprise:
 
-* **Phase 15 Analytics** computes stats client-side from the meetings list rather than
-  a dedicated `/api/v1/analytics` backend endpoint doing SQL aggregation. Functionally
-  equivalent at MVP scale; a real backend endpoint would be a clean follow-up if usage
-  grows past what's comfortable to compute client-side.
 * **Phase 20** requires an actual AWS account to do meaningfully (EC2 provisioning,
   security groups, DNS) -- this wasn't done since it can't be verified without one.
+  Deployment target was later changed to Render (backend) + Netlify (frontend) instead
+  -- see `DEPLOYMENT.md`.
 * **Live AI verification**: Faster-Whisper and Sentence-Transformer model downloads,
   and live Gemini calls, could not be fully exercised in the environment this was
   built in (no access to huggingface.co or the Gemini API from that sandbox). The

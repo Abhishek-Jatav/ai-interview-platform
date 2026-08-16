@@ -1,16 +1,16 @@
 import { Card } from "@/components/ui/Card";
-import type { Meeting } from "@/types/api";
+import type { Analytics } from "@/types/api";
 
-function countByStatus(meetings: Meeting[], status: Meeting["status"]): number {
-  return meetings.filter((m) => m.status === status).length;
-}
-
-export function StatsSummary({ meetings }: { meetings: Meeting[] }) {
+export function StatsSummary({ analytics }: { analytics: Analytics }) {
   const stats = [
-    { label: "Total meetings", value: meetings.length, accent: "text-[var(--color-text)]" },
-    { label: "Completed", value: countByStatus(meetings, "COMPLETED"), accent: "text-teal-500" },
-    { label: "Processing", value: countByStatus(meetings, "PROCESSING"), accent: "text-amber-500" },
-    { label: "Failed", value: countByStatus(meetings, "FAILED"), accent: "text-rose-500" },
+    { label: "Total meetings", value: analytics.total_meetings, accent: "text-[var(--color-text)]" },
+    { label: "Completed", value: analytics.completed_meetings, accent: "text-teal-500" },
+    {
+      label: "Processing",
+      value: analytics.uploaded_meetings + analytics.processing_meetings,
+      accent: "text-amber-500",
+    },
+    { label: "Failed", value: analytics.failed_meetings, accent: "text-rose-500" },
   ];
 
   return (

@@ -5,12 +5,15 @@ import Link from "next/link";
 import { StatsSummary } from "@/components/dashboard/StatsSummary";
 import { MeetingList } from "@/components/meetings/MeetingList";
 import { Button } from "@/components/ui/Button";
+import { Waveform } from "@/components/ui/Waveform";
 import { useAuth } from "@/context/AuthContext";
+import { useAnalytics } from "@/hooks/useAnalytics";
 import { useMeetings } from "@/hooks/useMeetings";
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const { meetings, isLoading, error } = useMeetings();
+  const { analytics, isLoading: analyticsLoading } = useAnalytics();
   const recentMeetings = meetings.slice(0, 4);
 
   return (
@@ -27,7 +30,13 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      <StatsSummary meetings={meetings} />
+      {analyticsLoading || !analytics ? (
+        <div className="flex justify-center py-6">
+          <Waveform label="Loading stats..." size="sm" />
+        </div>
+      ) : (
+        <StatsSummary analytics={analytics} />
+      )}
 
       <div>
         <div className="mb-4 flex items-center justify-between">

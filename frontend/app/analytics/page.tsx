@@ -3,7 +3,7 @@
 import { StatsSummary } from "@/components/dashboard/StatsSummary";
 import { Card } from "@/components/ui/Card";
 import { Waveform } from "@/components/ui/Waveform";
-import { useMeetings } from "@/hooks/useMeetings";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 function formatTotalDuration(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / 3600);
@@ -11,12 +11,12 @@ function formatTotalDuration(totalSeconds: number): string {
   return `${hours}h ${minutes}m`;
 }
 
-export default function AnalyticsPage() {
-  const { meetings, isLoading, error } = useMeetings();
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+}
 
-  const totalDuration = meetings.reduce((sum, m) => sum + (m.duration_seconds ?? 0), 0);
-  const audioCount = meetings.filter((m) => m.file_type === "AUDIO").length;
-  const videoCount = meetings.filter((m) => m.file_type === "VIDEO").length;
+export default function AnalyticsPage() {
+  const { analytics, isLoading, error } = useAnalytics();
 
   return (
     <div className="flex flex-col gap-8">
@@ -29,28 +29,34 @@ export default function AnalyticsPage() {
         <div className="flex justify-center py-16">
           <Waveform label="Loading analytics..." />
         </div>
-      ) : error ? (
-        <p className="text-sm text-rose-500">{error}</p>
+      ) : error || !analytics ? (
+        <p className="text-sm text-rose-500">{error ?? "Couldn't load analytics."}</p>
       ) : (
         <>
-          <StatsSummary meetings={meetings} />
+          <StatsSummary analytics={analytics} />
 
           <div className="grid gap-4 sm:grid-cols-3">
             <Card className="text-center">
               <p className="font-display text-2xl font-semibold text-[var(--color-text)]">
-                {formatTotalDuration(totalDuration)}
+                {formatTotalDuration(analytics.total_duration_seconds)}
               </p>
               <p className="mt-1 text-xs uppercase tracking-wide text-[var(--color-muted)]">Total meeting time</p>
             </Card>
             <Card className="text-center">
-              <p className="font-display text-2xl font-semibold text-[var(--color-text)]">{audioCount}</p>
-              <p className="mt-1 text-xs uppercase tracking-wide text-[var(--color-muted)]">Audio recordings</p>
+              <p className="font-display text-2xl font-semibold text-[var(--color-text)]">{analytics.search_count}</p>
+              <p className="mt-1 text-xs uppercase tracking-wide text-[var(--color-muted)]">Searches performed</p>
             </Card>
             <Card className="text-center">
-              <p className="font-display text-2xl font-semibold text-[var(--color-text)]">{videoCount}</p>
-              <p className="mt-1 text-xs uppercase tracking-wide text-[var(--color-muted)]">Video recordings</p>
+              <p className="font-display text-2xl font-semibold text-[var(--color-text)]">
+                {analytics.most_recent_meeting_at ? formatDate(analytics.most_recent_meeting_at) : "—"}
+              </p>
+              <p className="mt-1 text-xs uppercase tracking-wide text-[var(--color-muted)]">Most recent meeting</p>
             </Card>
           </div>
+
+          <p className="text-center text-xs text-[var(--color-muted)]">
+            Member since {formatDate(analytics.member_since)}
+          </p>
         </>
       )}
     </div>
