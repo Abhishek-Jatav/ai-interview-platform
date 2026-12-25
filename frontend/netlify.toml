@@ -1,10 +1,9 @@
 
-# Netlify configuration for AI Interview Platform
+# Netlify configuration for Next.js
 
 [build]
-  command = "npm --prefix frontend run build"
-  publish = "frontend/.next"
-  functions = "frontend/netlify/functions"
+  command = "npm run build"
+  publish = ".next"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
