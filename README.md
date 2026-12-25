@@ -1,98 +1,98 @@
+
 # AI Meeting Intelligence Platform
 
-An AI-powered platform that turns recorded meetings (audio/video) into structured,
-searchable, actionable information: transcripts, summaries, action items, key decisions,
-semantic search, meeting history, and analytics.
+A full-stack app that turns recorded meetings (audio or video) into transcripts, summaries, action items and key decisions that you can search.
 
-## Documentation
+## Features
 
-Read these in order before writing code:
+- User registration and login (JWT)
+- Upload audio or video recordings (mp3, wav, m4a, mp4, mov, webm)
+- Speech-to-text using Faster-Whisper
+- AI summaries, action items and key decisions using Gemini
+- Semantic search (search by meaning, not just exact words)
+- Meeting history and analytics
+- Background processing, so uploads don't block the app
 
-1. [`PRD.md`](./PRD.md) — product requirements, scope, and MVP boundaries.
-2. [`Architecture.md`](./Architecture.md) — system architecture, folder structure, data flow.
-3. [`Rules.md`](./Rules.md) — hard technical rules (security, AI boundaries, layering).
-4. [`Design.md`](./Design.md) — visual/UX design system (draft, finalized in Phase 1).
-5. [`CodingStandards.md`](./CodingStandards.md) — naming conventions and formatting.
-6. [`Phases.md`](./Phases.md) — build order; **do not skip ahead**.
-7. [`SECURITY.md`](./SECURITY.md) — Phase 21 security review: what's enforced in code vs. what needs infra configuration.
-8. [`DEPLOYMENT.md`](./DEPLOYMENT.md) — deploy the backend to Render and the frontend to Netlify.
+## How It Works
+
+1. You upload a recording.
+2. The file is saved in AWS S3.
+3. A background worker converts the speech to text.
+4. Gemini creates the summary, action items and decisions.
+5. The text is indexed with FAISS so you can search it.
 
 ## Tech Stack
 
-| Layer            | Technology                              |
-|------------------|------------------------------------------|
-| Frontend         | Next.js, React, TypeScript, Tailwind CSS |
-| Backend          | FastAPI, Python, SQLAlchemy              |
-| Database         | Neon PostgreSQL                          |
-| Auth             | JWT                                      |
-| AI               | Gemini 2.5 Flash                         |
-| Speech-to-Text   | Faster-Whisper                           |
-| Embeddings       | Sentence Transformers                    |
-| Vector Search    | FAISS                                    |
-| Background Jobs  | Celery + Redis                           |
-| File Storage     | AWS S3                                   |
-| Deployment       | Docker, AWS EC2                          |
+- Frontend: Next.js, React, TypeScript, Tailwind CSS
+- Backend: FastAPI, Python, SQLAlchemy
+- Database: PostgreSQL (local with Docker, Neon in production)
+- Background jobs: Celery and Redis
+- AI: Gemini 2.5 Flash, Faster-Whisper, Sentence Transformers, FAISS
+- File storage: AWS S3
 
-## Project Structure
+## Run Locally
 
-```text
-AI-Meeting-Intelligence/
-├── frontend/          # Next.js app
-├── backend/           # FastAPI app
-├── PRD.md
-├── Architecture.md
-├── Rules.md
-├── Phases.md
-├── Design.md
-├── CodingStandards.md
-└── README.md
-```
+You need Docker Desktop, a Gemini API key and an AWS S3 bucket.
 
-See `Architecture.md` §8 for the full internal folder layout of `frontend/` and `backend/`.
-
-## Current Status
-
-Phase 0 (Project Foundation) is complete: repository skeleton, documentation, `.gitignore`,
-and environment file examples are in place. Next up is Phase 1 (Product & Design), then
-Phase 2 (Database).
-
-## Local Development
-
-### Option A: Docker Compose (recommended)
-
-This spins up Postgres, Redis, the backend, a Celery worker, and the frontend together.
+1. Clone the project:
 
 ```bash
-cp backend/.env.example backend/.env   # fill in GEMINI_API_KEY, AWS_* creds, etc.
+git clone https://github.com/Abhishek-Jatav/ai-interview-platform.git
+cd ai-interview-platform
+```
+
+2. Create the settings file:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+3. In `backend/.env`, fill in `JWT_SECRET`, `GEMINI_API_KEY` and the four `AWS_` values.
+4. Start everything:
+
+```bash
 docker compose up --build
 ```
 
 - Frontend: http://localhost:3000
-- Backend: http://localhost:8000/docs
-- Migrations run automatically on backend/worker startup (see `backend/docker-entrypoint.sh`).
+- API docs: http://localhost:8000/docs
 
-### Option B: Run natively (once Phase 3+/10+ scaffolding lands)
+The database and Redis start automatically, and database tables are created for you.
 
-```bash
-# Backend
-cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-alembic upgrade head
-uvicorn app.main:app --reload
+## Main API Routes
 
-# Frontend
-cd frontend
-npm install
-npm run dev
+All routes start with `/api/v1`.
+
+- `POST /auth/register` and `POST /auth/login`: create an account and sign in
+- `POST /meetings`: upload a recording
+- `GET /meetings`: list your meetings
+- `GET /meetings/{id}/detail`: transcript, summary, action items and decisions
+- `DELETE /meetings/{id}`: delete a meeting
+- `GET /search`: search your meetings
+- `GET /analytics`: view statistics
+- `GET /health`: check that the server is running
+
+## Project Structure
+
+```text
+ai-interview-platform/
+  backend/             FastAPI app, AI services, worker, tests
+  frontend/            Next.js app
+  docker-compose.yml   Local setup
+  render.yaml          Backend deployment settings
 ```
 
-Copy `backend/.env.example` → `backend/.env` and `frontend/.env.example` →
-`frontend/.env.local`, then fill in real values. Never commit the real `.env` files.
+## More Documentation
 
-## Security Notes
+- [Product requirements](./PRD.md)
+- [Architecture](./Architecture.md)
+- [Security](./SECURITY.md)
+- [Deployment (Render and Netlify)](./DEPLOYMENT.md)
 
-* Secrets (`JWT_SECRET`, `DATABASE_URL`, AWS credentials, `GEMINI_API_KEY`) live only in
-  the backend environment — never in the frontend.
-* All sensitive operations are proxied through the backend; the frontend never talks to
-  Postgres, Redis, S3, or the AI provider directly.
+## Security
+
+Keep all secret keys in `.env` files and never commit them to GitHub.
+
+## Author
+
+Abhishek

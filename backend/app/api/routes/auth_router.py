@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user
@@ -28,7 +28,12 @@ def refresh(payload: RefreshRequest, db: Session = Depends(get_db)) -> AccessTok
     return AuthService(db).refresh_access_token(payload.refresh_token)
 
 
-@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+@router.post(
+    "/logout",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    response_model=None,
+)
 def logout(_: User = Depends(get_current_user)) -> None:
     # Stateless JWT: logout is enforced client-side by discarding the
     # token. If a server-side revocation list becomes a requirement later,

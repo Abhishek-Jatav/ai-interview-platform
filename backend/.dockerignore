@@ -8,6 +8,7 @@ venv/
 .ruff_cache/
 *.egg-info/
 .env
+.env.production
 *.db
 uploads/
 tmp/
