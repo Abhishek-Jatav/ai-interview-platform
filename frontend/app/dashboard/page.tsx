@@ -4,7 +4,8 @@ import Link from "next/link";
 
 import { StatsSummary } from "@/components/dashboard/StatsSummary";
 import { MeetingList } from "@/components/meetings/MeetingList";
-import { Button } from "@/components/ui/Button";
+import { UploadForm } from "@/components/meetings/UploadForm";
+import { Card } from "@/components/ui/Card";
 import { Waveform } from "@/components/ui/Waveform";
 import { useAuth } from "@/context/AuthContext";
 import { useAnalytics } from "@/hooks/useAnalytics";
@@ -25,10 +26,11 @@ export default function DashboardPage() {
           </h1>
           <p className="mt-1 text-sm text-[var(--color-muted)]">Here&apos;s what&apos;s happening across your meetings.</p>
         </div>
-        <Link href="/meetings/upload">
-          <Button>Upload meeting</Button>
-        </Link>
       </div>
+
+      <Card>
+        <UploadForm />
+      </Card>
 
       {analyticsLoading || !analytics ? (
         <div className="flex justify-center py-6">

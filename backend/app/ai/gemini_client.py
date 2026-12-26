@@ -60,7 +60,14 @@ def _get_client():
     if not settings.gemini_api_key:
         raise AIGenerationError("GEMINI_API_KEY is not configured.")
 
-    return genai.Client(api_key=settings.gemini_api_key)
+    from google.genai import types
+
+    return genai.Client(
+        api_key=settings.gemini_api_key,
+        http_options=types.HttpOptions(
+            retry_options=types.HttpRetryOptions(attempts=6, initial_delay=3, max_delay=30)
+        ),
+    )
 
 
 def generate_structured(*, prompt: str, response_schema: type[SchemaT], system_instruction: str | None = None) -> SchemaT:

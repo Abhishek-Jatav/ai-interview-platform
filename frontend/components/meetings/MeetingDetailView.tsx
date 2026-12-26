@@ -28,9 +28,19 @@ export function MeetingDetailView({ meeting }: { meeting: MeetingDetail }) {
       <Card className="flex flex-col items-center gap-3 py-16 text-center">
         <Waveform state="active" />
         <p className="font-medium text-[var(--color-text)]">
-          {meeting.status === "UPLOADED" ? "Queued for processing..." : "Transcribing and analyzing your meeting..."}
+          {meeting.status === "UPLOADED"
+            ? "Queued for processing..."
+            : "Transcribing and analyzing your meeting..."}
         </p>
-        <p className="text-sm text-[var(--color-muted)]">This page will update automatically when it&apos;s ready.</p>
+        <p className="text-sm text-[var(--color-muted)]">
+          This page will update automatically when it&apos;s ready.
+        </p>
+        {meeting.status === "UPLOADED" ? (
+          <p className="text-sm text-[var(--color-muted)]">
+            Stuck here for over a minute? The background worker is probably not
+            running.
+          </p>
+        ) : null}
       </Card>
     );
   }
@@ -40,14 +50,19 @@ export function MeetingDetailView({ meeting }: { meeting: MeetingDetail }) {
       <Card className="border-rose-500/40">
         <p className="font-medium text-rose-500">Processing failed</p>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
-          {meeting.failure_reason ?? "Something went wrong while processing this meeting."}
+          {meeting.failure_reason ??
+            "Something went wrong while processing this meeting."}
         </p>
       </Card>
     );
   }
 
   if (!meeting.transcript) {
-    return <p className="text-sm text-[var(--color-muted)]">No transcript is available for this meeting.</p>;
+    return (
+      <p className="text-sm text-[var(--color-muted)]">
+        No transcript is available for this meeting.
+      </p>
+    );
   }
 
   return (
@@ -55,8 +70,7 @@ export function MeetingDetailView({ meeting }: { meeting: MeetingDetail }) {
       <div
         role="tablist"
         aria-label="Meeting detail sections"
-        className="flex gap-1 border-b border-[var(--color-border)]"
-      >
+        className="flex gap-1 border-b border-[var(--color-border)]">
         {TABS.map((tab) => (
           <button
             key={tab.key}
@@ -65,9 +79,10 @@ export function MeetingDetailView({ meeting }: { meeting: MeetingDetail }) {
             onClick={() => setActiveTab(tab.key)}
             className={cn(
               "relative px-4 py-2.5 font-mono text-xs uppercase tracking-wide transition-colors",
-              activeTab === tab.key ? "text-amber-500" : "text-[var(--color-muted)] hover:text-[var(--color-text)]"
-            )}
-          >
+              activeTab === tab.key
+                ? "text-amber-500"
+                : "text-[var(--color-muted)] hover:text-[var(--color-text)]",
+            )}>
             {tab.label}
             {activeTab === tab.key ? (
               <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-amber-500" />
@@ -77,10 +92,18 @@ export function MeetingDetailView({ meeting }: { meeting: MeetingDetail }) {
       </div>
 
       <div>
-        {activeTab === "summary" ? <SummaryTab transcript={meeting.transcript} /> : null}
-        {activeTab === "transcript" ? <TranscriptTab transcript={meeting.transcript} /> : null}
-        {activeTab === "action_items" ? <ActionItemsTab actionItems={meeting.action_items} /> : null}
-        {activeTab === "decisions" ? <DecisionsTab decisions={meeting.decisions} /> : null}
+        {activeTab === "summary" ? (
+          <SummaryTab transcript={meeting.transcript} />
+        ) : null}
+        {activeTab === "transcript" ? (
+          <TranscriptTab transcript={meeting.transcript} />
+        ) : null}
+        {activeTab === "action_items" ? (
+          <ActionItemsTab actionItems={meeting.action_items} />
+        ) : null}
+        {activeTab === "decisions" ? (
+          <DecisionsTab decisions={meeting.decisions} />
+        ) : null}
       </div>
     </div>
   );

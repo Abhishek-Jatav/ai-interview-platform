@@ -14,4 +14,5 @@ class SearchResultItem(BaseModel):
 
 class SearchResponse(BaseModel):
     query: str
+    answer: str | None = None
     results: list[SearchResultItem]

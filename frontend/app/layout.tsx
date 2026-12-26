@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
 
+import { BackendWakeUp } from "@/components/shared/BackendWakeUp";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { ToastProvider } from "@/context/ToastContext";
-import { BackendWakeUp } from "@/components/shared/BackendWakeUp";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "AI Meeting Intelligence Platform",
-  description: "Turn recorded meetings into transcripts, summaries, action items, decisions, and searchable knowledge.",
+  description:
+    "Turn recorded meetings into transcripts, summaries, action items, decisions, and searchable knowledge.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -31,9 +36,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-body antialiased">
         <ThemeProvider>
           <ToastProvider>
-            <BackendWakeUp>
+            {/* <BackendWakeUp> */}
               <AuthProvider>{children}</AuthProvider>
-            </BackendWakeUp>
+            {/* </BackendWakeUp> */}
           </ToastProvider>
         </ThemeProvider>
       </body>

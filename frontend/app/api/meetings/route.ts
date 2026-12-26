@@ -3,32 +3,57 @@ import { NextRequest, NextResponse } from "next/server";
 import { backendFetch } from "@/lib/backend-fetch";
 import { requireAccessToken } from "@/lib/require-access-token";
 
-export async function GET(request: NextRequest) {
-  try {
-    const auth = requireAccessToken(request);
+async function forward(response: Response) {
+  const body = await response.text();
+  return new NextResponse(body, {
+    status: response.status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
 
-    if ("unauthorized" in auth) {
-      return auth.unauthorized;
-    }
-
-    const response = await backendFetch("/meetings", {
-      accessToken: auth.token,
-    });
-
-    const body = await response.text();
-
-    return new NextResponse(body, {
-      status: response.status,
-      headers: {
-        "Content-Type": "application/json",
+function unreachable() {
+  return NextResponse.json(
+    {
+      error: {
+        code: "BACKEND_UNREACHABLE",
+        message: "Can't reach the server. Is the backend running?",
       },
-    });
-  } catch (error) {
-    console.error("Error fetching meetings:", error);
+    },
+    { status: 502 },
+  );
+}
 
-    return NextResponse.json(
-      { error: "Failed to fetch meetings" },
-      { status: 500 },
+// list meetings
+export async function GET(request: NextRequest) {
+  const auth = requireAccessToken(request);
+  if ("unauthorized" in auth) return auth.unauthorized;
+
+  try {
+    return await forward(
+      await backendFetch(`/meetings${request.nextUrl.search}`, {
+        accessToken: auth.token,
+      }),
     );
+  } catch {
+    return unreachable();
+  }
+}
+
+// upload a meeting
+export async function POST(request: NextRequest) {
+  const auth = requireAccessToken(request);
+  if ("unauthorized" in auth) return auth.unauthorized;
+
+  try {
+    const formData = await request.formData();
+    return await forward(
+      await backendFetch("/meetings", {
+        method: "POST",
+        accessToken: auth.token,
+        body: formData,
+      }),
+    );
+  } catch {
+    return unreachable();
   }
 }
