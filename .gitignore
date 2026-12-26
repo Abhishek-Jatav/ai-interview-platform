@@ -54,3 +54,4 @@ logs/
 
 # --- Docker ---
 *.pid
+backend/.env.production
